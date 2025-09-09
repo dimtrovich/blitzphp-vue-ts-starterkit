@@ -1,4 +1,5 @@
-import dayjs from 'dayjs'
+import dayjs, { Dayjs, ManipulateType } from 'dayjs'
+import { App } from 'vue'
 
 import customParseFormat from 'dayjs/plugin/customParseFormat'
 import duration from 'dayjs/plugin/duration'
@@ -13,6 +14,7 @@ import 'dayjs/locale/fr'
 import 'dayjs/locale/en'
 
 import { APP_TIMEZONE, AVAILABLE_LOCALES, DEFAULT_LOCALE } from '@/utils/constants'
+
 import { $i18n } from './i18n'
 
 dayjs.extend(utc)
@@ -26,29 +28,27 @@ dayjs.extend(isSameOrAfter)
 dayjs.extend(isSameOrBefore)
 dayjs.extend(relativeTime)
 
-
 let { locale } = $i18n
-if (!AVAILABLE_LOCALES.includes(locale)) {
+if (!AVAILABLE_LOCALES.includes(locale as string)) {
 	locale = DEFAULT_LOCALE
 }
-dayjs.locale(locale)
+dayjs.locale(locale as string)
 
-let userTimezone = APP_TIMEZONE
+let userTimezone: string = APP_TIMEZONE
 
-export const setUserTimezone = (timezone) => {
+export const setUserTimezone = (timezone: string): void => {
 	userTimezone = timezone
 }
 
-export const $dayjs = (...args) => dayjs(...args).tz(userTimezone).locale(document.querySelector('html').getAttribute('lang'))
+export const $dayjs = (...args: any[]): Dayjs => dayjs(...args).tz(userTimezone).locale(document.querySelector('html')?.getAttribute('lang') || 'fr')
 export const { duration: $duration } = dayjs
 
-
-export default function(app) {
+export default function(app: App): App {
 	app.use({
-		install(app) {
-			app.config.globalProperties.$dayjs    = $dayjs
+		install(app: App) {
+			app.config.globalProperties.$dayjs = $dayjs
 			app.config.globalProperties.$duration = $duration
-			app.config.globalProperties.dayjs     = dayjs
+			app.config.globalProperties.dayjs = dayjs
 		},
 	})
 

@@ -1,42 +1,58 @@
 import { is_array, is_object, is_string } from 'php-in-js/modules/types'
-import axios from 'axios'
+import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, AxiosError } from 'axios'
+import { App } from 'vue'
 
 import { $alert } from '@/utils/alerts'
-import { $i18n } from './i18n'
-import { $storage } from './storage'
 import { API_URL } from '@/utils/constants'
 import { isLoginRedirectable } from '@/utils/helpers'
 import { useAuthStore } from '@/stores/auth.store'
 
-export const statusCodesToHandle = [400, 401, 404, 406, 409, 422, 428]
+import { $i18n } from './i18n'
+import { $storage } from './storage'
 
-const config = {
+export const statusCodesToHandle: number[] = [400, 401, 404, 406, 409, 422, 428]
+
+interface AxiosErrorWithHandled extends AxiosError {
+  	handled?: boolean;
+  	errors?: any;
+  	code?: string;
+}
+
+interface ApiResponse {
+  	code?: string;
+  	message?: string;
+  	messages?: string[];
+  	errors?: any;
+}
+
+const config: AxiosRequestConfig = {
 	baseURL: API_URL,
 	// timeout: 60 * 1000, // Timeout
 	// withCredentials: true, // Check cross-site Access-Control
 }
-const _axios = axios.create(config)
+
+const _axios: AxiosInstance = axios.create(config)
 
 _axios.interceptors.request.use(requestInterceptor)
 
 _axios.interceptors.response.use(successInterceptor, errorInterceptor)
 
-export default function(app) {
+export default function(app: App): App {
 	app.use({
-		install(Vue) {
-			Vue.$axios = _axios
+		install(Vue: App) {
+			;(Vue as any).$axios = _axios
 		},
 	})
 
 	return app
 }
 
-export const $axios = _axios
+export const $axios: AxiosInstance = _axios
 
 /**
  * Intercepteur de requete axios 
  */
-function requestInterceptor(config) {
+function requestInterceptor(config: AxiosRequestConfig): AxiosRequestConfig {
 	if (!config.headers) {
 		config.headers = {}
 	}
@@ -55,31 +71,30 @@ function requestInterceptor(config) {
 /**
  * Intercepteur de reponse ok 
  */
-function successInterceptor(response) {
+function successInterceptor(response: AxiosResponse): any {
 	return response.data
 }
 
 /**
  * Intercepteur de reponse d'echec 
  */
-async function errorInterceptor(error) {	
+async function errorInterceptor(error: AxiosErrorWithHandled): Promise<never> {	
 	// Se produit pour les requetes annulées utilisant axios CancelTokenSource
 	if (!error.response) {
 	  	return Promise.reject(error)
 	}
   
     const { response } = error
-	const { status } = response
+	const { status } = response!
 
 	let errors = ''
   
-  	if (response.data.code) {
-	    // eslint-disable-next-line prefer-destructuring
-	    error.code = response.data.code
+  	if ((response!.data as ApiResponse).code) {
+	    error.code = (response!.data as ApiResponse).code
 	}
 
-	if (statusCodesToHandle.includes(status)) {
-	  	errors = mapErrors(response.data)
+	if (status && statusCodesToHandle.includes(status)) {
+	  	errors = mapErrors(response!.data)
 	  	if (errors === 'Unauthenticated.') {
 			errors = $i18n.t('messages.votre_session_est_expiree_veuillez_vous_reconnecter')
 			error.handled = true
@@ -116,10 +131,11 @@ async function errorInterceptor(error) {
 		delete error.message
 	}
 	
-	if ([401, 498].includes(status) && isLoginRedirectable()) {
+	if (status && [401, 498].includes(status) && isLoginRedirectable()) {
 		$storage.local.set('session_expire', true)
 
-		return useAuthStore().logout()
+		useAuthStore().logout()
+		return Promise.reject(error)
 	}
 
 	return Promise.reject(error)
@@ -130,9 +146,9 @@ async function errorInterceptor(error) {
  * @param {any} data 
  * @returns {any} 
  */
-function mapErrors(data) {
+function mapErrors(data: any): any {
 	if ((!data.errors && data.message) || data.messages) {
-	  return data.message || data.messages[0]
+	  return data.message || data.messages?.[0]
 	}
 	
 	if (is_array(data.errors)) {
@@ -144,11 +160,9 @@ function mapErrors(data) {
 	}
 
 	if (is_object(data.errors)) {
-		const result = {}
+		const result: Record<string, string> = {}
 		for (const key in data.errors) {
-			// eslint-disable-next-line prefer-destructuring
 			const value = data.errors[key]
-			// eslint-disable-next-line @stylistic/js/quotes
 			result[key] = (Array.isArray(value) ? value : [value]).join("\n")
 		}
 

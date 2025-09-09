@@ -1,30 +1,31 @@
-import { createI18n } from 'vue-i18n'
+import { createI18n, I18n, I18nOptions } from 'vue-i18n'
+import { App } from 'vue'
 
-import { AVAILABLE_LOCALES, DEFAULT_LOCALE } from '../utils/constants'
+import { AVAILABLE_LOCALES, DEFAULT_LOCALE } from '@/utils/constants'
+
 import { $storage } from './storage'
 
 const messages = loadLocaleMessages()
 
-export const i18n = createI18n({
+export const i18n: I18n = createI18n({
 	legacy: false, // you must set `false`, to use Composition API
 	locale: findLocale(),
 	messages,
-})
+} as I18nOptions)
 
 export const $i18n = { ...i18n.global }
 
 export const { t: $t } = $i18n
 
-export function changeLanguage(language) {
+export function changeLanguage(language: string): void {
 	$storage.cookie.set('locale', language)
-	// eslint-disable-next-line no-undef
-	document.querySelector('html').setAttribute('lang', language)
+	document.querySelector('html')?.setAttribute('lang', language)
 
 	i18n.global.locale = language
-	$i18n.locale       = language
+	$i18n.locale = language
 }
 
-export default function(app) {
+export default function(app: App): App {
 	app.use(i18n)
 
 	return app
@@ -35,11 +36,10 @@ export default function(app) {
  *
  * @return {String}
  */
-export function findLocale() {
-	let lang = $storage.cookie.get('locale')
+export function findLocale(): string {
+	let lang = $storage.cookie.get('locale') as string
 
-	if (lang == null || lang == undefined || !lang || typeof lang == 'undefined') {
-		// eslint-disable-next-line no-undef
+	if (!lang) {
 		lang = (window.navigator.language || window.navigator.userLanguage || window.navigator.browserLanguage).substr(0, 2).toLowerCase()
 	}
 
@@ -50,21 +50,21 @@ export function findLocale() {
 	return lang
 }
 
-function loadLocaleMessages() {
-	const messages = {}
+function loadLocaleMessages(): Record<string, any> {
+	const messages: Record<string, any> = {}
 	const files = import.meta.glob('../translations/**/*.json', { eager: true })
 
 	Object.entries(files).forEach(([path, definition]) => {
 		const parts = path.split('/')
 		const locale = parts[2]
-		const namespace = parts.at(-1).replace('.json', '')
+		const namespace = parts.at(-1)!.replace('.json', '')
 		if (!messages[locale]) {
 			messages[locale] = {}
 		}
 		if (!messages[locale][namespace]) {
 			messages[locale][namespace] = {}
 		}
-		const message = definition?.default
+		const message = (definition as any)?.default
 		messages[locale][namespace] = { ...messages[locale][namespace], ...message }
 	})
 

@@ -1,10 +1,24 @@
 /* eslint-disable sort-keys */
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 
 import { ROUTES_EMPTY_LAYOUT } from '@/utils/constants'
 import runMiddlewares from '@/middlewares/handler/runner'
 
-const routes = [
+interface RouteMeta {
+  layout?: string;
+  noAuth?: boolean;
+  [key: string]: any;
+}
+
+interface RouteDefinition {
+  path: string;
+  name?: string;
+  meta?: RouteMeta;
+  component?: any;
+  children?: RouteRecordRaw[];
+}
+
+const routes: RouteRecordRaw[] = [
 	{
 		path: '/',
 		name: 'home',
@@ -23,21 +37,22 @@ const routes = [
 		meta: { noAuth: true },
 		component: () => import('@/pages/404.vue'),
 	},
-]
+];
 
-const files = import.meta.glob('./**/*.routes.js', { eager: true })
+const files = import.meta.glob('./**/*.routes.ts', { eager: true });
 Object.entries(files).forEach(([, definition]) => {
-	routes.push(...definition.default)
-})
+	const module = definition as { default: RouteRecordRaw[] };
+	routes.push(...module.default);
+});
 
 for (const route of routes) {
 	// eslint-disable-next-line no-unused-vars
 	for (const key in route) {
-		const meta = route.meta || {}
+		const meta = route.meta || {};
 		if (!meta.layout) {
-			meta.layout = !ROUTES_EMPTY_LAYOUT.includes(route.name || route.path) ? 'main' : 'empty'
+			meta.layout = !ROUTES_EMPTY_LAYOUT.includes(route.name || route.path) ? 'main' : 'empty';
 		}
-		route.meta = meta
+		route.meta = meta;
 	}
 }
 
@@ -45,8 +60,8 @@ const router = createRouter({
 	history: createWebHistory(),
 	linkActiveClass: 'active router-link-active',
 	routes,
-})
+});
 
-router.beforeEach(runMiddlewares(router))
+router.beforeEach(runMiddlewares(router));
 
-export default router
+export default router;

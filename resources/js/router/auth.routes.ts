@@ -1,4 +1,6 @@
-export default [
+import { RouteRecordRaw } from 'vue-router'
+
+const authRoutes: RouteRecordRaw[] = [
 	/*	
 	{
         path: '/login',
@@ -13,4 +15,6 @@ export default [
         component: () => import('@/views/auth/Register.vue')
     },
 */
-]
+];
+
+export default authRoutes;

@@ -3,11 +3,16 @@
  */
 
 import { empty } from 'php-in-js/modules/types'
+import { NavigationGuardNext } from 'vue-router'
 
 import { $dayjs } from '@/plugins/dayjs'
 import { useAuthStore } from '@/stores/auth.store'
 
-export default function({ next }) {
+interface AutoLogoutContext {
+  next: NavigationGuardNext;
+}
+
+export default function({ next }: AutoLogoutContext): void {
 	const authStore = useAuthStore()
 	
 	const { expireAt } = authStore

@@ -1,0 +1,9 @@
+export const STATUT_COMPLETE: string = 'complete';
+export const STATUT_INCOMPLETE: string = 'incomplete';
+export const STATUT_SUSPENDED: string = 'suspended';
+export const STATUT_ACTIVE: string = 'active';
+export const STATUT_INACTIVE: string = 'inactive';
+export const STATUT_PENDING: string = 'pending';
+export const STATUT_VALID: string = 'valid';
+export const STATUT_INVALID: string = 'invalid';
+export const STATUT_UNKNOWN: string = 'unknown';
