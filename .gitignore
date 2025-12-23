@@ -121,3 +121,4 @@ nb-configuration.xml
 /storage/framework/session
 /node_modules
 /pnpm-lock.yaml
+/tsconfig.tsbuildinfo
