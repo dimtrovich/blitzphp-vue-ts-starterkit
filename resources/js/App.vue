@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { provide, shallowRef } from 'vue'
 import { useMeta } from 'vue-meta'
 

@@ -2,7 +2,7 @@
 	<aside class="app-sidebar"></aside>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, onUpdated } from 'vue'
 
 defineOptions({ name: 'AppSidebar' })

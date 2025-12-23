@@ -1,4 +1,4 @@
-import { createI18n, I18n, I18nOptions } from 'vue-i18n'
+import { Composer, createI18n, I18n, I18nOptions } from 'vue-i18n'
 import { App } from 'vue'
 
 import { AVAILABLE_LOCALES, DEFAULT_LOCALE } from '@/utils/constants'
@@ -8,12 +8,16 @@ import { $storage } from './storage'
 const messages = loadLocaleMessages()
 
 export const i18n: I18n = createI18n({
-	legacy: false, // you must set `false`, to use Composition API
+	legacy: false, // vous devez définir `false` pour utiliser l'API de composition
 	locale: findLocale(),
 	messages,
 } as I18nOptions)
 
-export const $i18n = { ...i18n.global }
+export const $i18n = {
+  ...i18n.global,
+  locale: i18n.global.locale,
+  t: i18n.global.t,
+} as Composer
 
 export const { t: $t } = $i18n
 
@@ -22,7 +26,6 @@ export function changeLanguage(language: string): void {
 	document.querySelector('html')?.setAttribute('lang', language)
 
 	i18n.global.locale = language
-	$i18n.locale = language
 }
 
 export default function(app: App): App {
@@ -32,7 +35,7 @@ export default function(app: App): App {
 }
 
 /**
- * Recupere la langue a utilier par defaut
+ * Récupère la langue à utiliser par défaut
  *
  * @return {String}
  */
@@ -40,7 +43,7 @@ export function findLocale(): string {
 	let lang = $storage.cookie.get('locale') as string
 
 	if (!lang) {
-		lang = (window.navigator.language || window.navigator.userLanguage || window.navigator.browserLanguage).substr(0, 2).toLowerCase()
+		lang = window.navigator.language.substr(0, 2).toLowerCase()
 	}
 
 	if (!AVAILABLE_LOCALES.includes(lang)) {

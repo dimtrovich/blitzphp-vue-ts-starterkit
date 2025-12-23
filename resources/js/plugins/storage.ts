@@ -1,22 +1,25 @@
-import fluidStorage, { FluidStorage } from 'fluid-storage'
+import { type FluidStorage, init }from 'fluid-storage'
 import { App } from 'vue'
 
 import { APP_ID } from '@/utils/constants'
 
 interface StorageTypes {
-	cookie: FluidStorage;
-	local: FluidStorage;
-	session: FluidStorage;
+    cookie: FluidStorage;
+    session: FluidStorage;
+    local: FluidStorage;
 }
 
 export const storage: StorageTypes = {
-	cookie: fluidStorage.init(APP_ID, 'cookie'),
-	local: fluidStorage.init(APP_ID, 'localstorage'),
-	session: fluidStorage.init(APP_ID, 'sessionstorage'),
+    cookie: init(APP_ID, 'cookie'),
+    local: init(APP_ID, 'localstorage'),
+    session: init(APP_ID, 'sessionstorage'),
 }
 
 export const $storage: StorageTypes = storage
 
 export default function(app: App): App {
-	return app
+    app.config.globalProperties.$storage = storage;
+    app.provide('$storage', storage);
+    
+    return app
 }

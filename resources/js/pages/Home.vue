@@ -21,7 +21,7 @@
             </Transition>
 
             <Transition name="slide-right" appear>
-                <h3 class="text-lg duration-500 delay-500">Take your project to the next level with VueJs and BlitzPHP</h3>
+                <h3 class="text-lg duration-500 delay-500">Take your project to the next level with VueJs + TypeScript and BlitzPHP</h3>
             </Transition>
 
         </section>
@@ -58,7 +58,7 @@
     </main>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useMeta } from 'vue-meta'
 
 defineOptions({ name: 'HomePage' })

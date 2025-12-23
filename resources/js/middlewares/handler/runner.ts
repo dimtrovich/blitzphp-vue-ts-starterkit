@@ -17,7 +17,7 @@ interface MiddlewareFunction {
  * Executeur des middlewares
  */
 export default function(router: Router) {
-	return function(to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext): void {
+	return function(to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext): Promise<void> | void {
 		let middlewares: MiddlewareFunction[] = []
 		if (to.meta.middleware) {
 			middlewares = Array.isArray(to.meta.middleware) ? to.meta.middleware as MiddlewareFunction[] : [to.meta.middleware as MiddlewareFunction]

@@ -120,7 +120,10 @@ export const useAuthStore = defineStore('auth', {
 				this.setLastConnected(this.user.email);
 			}
 
-			getActivePinia()._s.forEach(store => store.$reset());
+			const pinia = getActivePinia() as any
+			if (pinia) {
+				pinia._s.forEach((store: any) => store.$reset())
+			}
 
 			if (!redirect || $storage.local.get('session_expire')) {
 				redirect = router.currentRoute.value.path;

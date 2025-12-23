@@ -1,6 +1,6 @@
-import { is_array, is_object, is_string } from 'php-in-js/modules/types'
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, AxiosError } from 'axios'
+import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosRequestHeaders, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import { App } from 'vue'
+import php from 'php-in-js'
 
 import { $alert } from '@/utils/alerts'
 import { API_URL } from '@/utils/constants'
@@ -16,6 +16,7 @@ interface AxiosErrorWithHandled extends AxiosError {
   	handled?: boolean;
   	errors?: any;
   	code?: string;
+	status?: number;
 }
 
 interface ApiResponse {
@@ -50,11 +51,11 @@ export default function(app: App): App {
 export const $axios: AxiosInstance = _axios
 
 /**
- * Intercepteur de requete axios 
+ * Intercepteur de requête axios 
  */
-function requestInterceptor(config: AxiosRequestConfig): AxiosRequestConfig {
+function requestInterceptor(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
 	if (!config.headers) {
-		config.headers = {}
+		config.headers = {} as AxiosRequestHeaders 
 	}
 	
 	config.headers.Accept = 'application/vnd.api+json'
@@ -69,17 +70,17 @@ function requestInterceptor(config: AxiosRequestConfig): AxiosRequestConfig {
 }
 
 /**
- * Intercepteur de reponse ok 
+ * Intercepteur de réponse ok 
  */
 function successInterceptor(response: AxiosResponse): any {
 	return response.data
 }
 
 /**
- * Intercepteur de reponse d'echec 
+ * Intercepteur de réponse d'échec 
  */
 async function errorInterceptor(error: AxiosErrorWithHandled): Promise<never> {	
-	// Se produit pour les requetes annulées utilisant axios CancelTokenSource
+	// Se produit pour les requêtes annulées utilisant axios CancelTokenSource
 	if (!error.response) {
 	  	return Promise.reject(error)
 	}
@@ -87,9 +88,10 @@ async function errorInterceptor(error: AxiosErrorWithHandled): Promise<never> {
     const { response } = error
 	const { status } = response!
 
-	let errors = ''
+	let errors: any = ''
   
   	if ((response!.data as ApiResponse).code) {
+	    // eslint-disable-next-line prefer-destructuring
 	    error.code = (response!.data as ApiResponse).code
 	}
 
@@ -121,24 +123,22 @@ async function errorInterceptor(error: AxiosErrorWithHandled): Promise<never> {
 		error.handled = true
 	}
 
-	error.errors = errors
-	error.status = status
-  
-	if (is_string(errors)) {
-		error.message = errors
-		delete error.errors
-	} else {
-		delete error.message
+	// Créer un nouvel objet d'erreur avec les propriétés souhaitées
+	const enhancedError: AxiosErrorWithHandled = {
+		...error,
+		errors: php.is_string(errors) ? undefined : errors,
+		message: php.is_string(errors) ? errors : error.message,
+		status
 	}
 	
 	if (status && [401, 498].includes(status) && isLoginRedirectable()) {
 		$storage.local.set('session_expire', true)
 
 		useAuthStore().logout()
-		return Promise.reject(error)
+		return Promise.reject(enhancedError)
 	}
 
-	return Promise.reject(error)
+	return Promise.reject(enhancedError)
 }
 
 /**
@@ -150,8 +150,8 @@ function mapErrors(data: any): any {
 	if ((!data.errors && data.message) || data.messages) {
 	  return data.message || data.messages?.[0]
 	}
-	
-	if (is_array(data.errors)) {
+
+	if (php.is_array(data.errors)) {
 	  const hasStringErrors = typeof data.errors[0] === 'string'
   
 		if (hasStringErrors) {
@@ -159,9 +159,10 @@ function mapErrors(data: any): any {
 		}
 	}
 
-	if (is_object(data.errors)) {
+	if (php.is_object(data.errors)) {
 		const result: Record<string, string> = {}
 		for (const key in data.errors) {
+			// eslint-disable-next-line prefer-destructuring
 			const value = data.errors[key]
 			result[key] = (Array.isArray(value) ? value : [value]).join("\n")
 		}

@@ -7,7 +7,7 @@ type AlertOptions = SweetAlertOptions & {
     title?: string
 }
 
-interface ToastOptions extends SweetAlertOptions {
+type ToastOptions = SweetAlertOptions & {
   	timer?: number;
   	position?: 'top-end' | 'top' | 'bottom' | 'bottom-end';
 }

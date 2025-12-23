@@ -1,4 +1,4 @@
-import dayjs, { Dayjs, ManipulateType } from 'dayjs'
+import dayjs, { Dayjs } from 'dayjs'
 import { App } from 'vue'
 
 import customParseFormat from 'dayjs/plugin/customParseFormat'
@@ -28,11 +28,11 @@ dayjs.extend(isSameOrAfter)
 dayjs.extend(isSameOrBefore)
 dayjs.extend(relativeTime)
 
-let { locale } = $i18n
-if (!AVAILABLE_LOCALES.includes(locale as string)) {
-	locale = DEFAULT_LOCALE
+const { locale } = $i18n
+if (!AVAILABLE_LOCALES.includes(locale.value)) {
+	locale.value = DEFAULT_LOCALE
 }
-dayjs.locale(locale as string)
+dayjs.locale(locale.value)
 
 let userTimezone: string = APP_TIMEZONE
 
@@ -42,6 +42,13 @@ export const setUserTimezone = (timezone: string): void => {
 
 export const $dayjs = (...args: any[]): Dayjs => dayjs(...args).tz(userTimezone).locale(document.querySelector('html')?.getAttribute('lang') || 'fr')
 export const { duration: $duration } = dayjs
+
+// Déclarez l'interface pour l'objet dayjs étendu
+export interface ExtendedDayjs {
+  	$dayjs: (...args: any[]) => Dayjs;
+  	$duration: any;
+  	setUserTimezone: (timezone: string) => void;
+}
 
 export default function(app: App): App {
 	app.use({

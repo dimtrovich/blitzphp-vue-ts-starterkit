@@ -1,5 +1,4 @@
-import { is_string } from 'php-in-js/modules/types'
-import { trim } from 'php-in-js/modules/string'
+import php from 'php-in-js'
 
 import { LOGIN_NOT_REDIRECTABLE } from './constants'
 import router from '@/router'
@@ -19,8 +18,10 @@ export function groupBy<T extends Record<string, any>>(array: T[], key: keyof T)
 /**
  * Determine l'url complete d'une route en fonction de son path
  */
-export function resolveRoutePath(to: string | { path: string }): string {
-    const routeObj: { path: string } = is_string(to) ? { path: to as string } : to as { path: string };
+export function resolveRoutePath(to: string | { name?: string, path?: string, query?: Record<string, any> }): string {
+    const routeObj: { name?: string, path?: string, query?: Record<string, any> } = php.is_string(to) 
+        ? { path: to as string } 
+        : to as { name?: string, path?: string, query?: Record<string, any> };
 
     return router.resolve(routeObj).href;
 }
@@ -29,7 +30,7 @@ export function resolveRoutePath(to: string | { path: string }): string {
  * Verifie si l'url courrante peut etre redirigée vers le login ou pas
  */
 export function isLoginRedirectable(): boolean {
-    const currentUrl = trim(window.location.pathname, '/')
+    const currentUrl = php.trim(window.location.pathname, '/')
 
     for (const path of LOGIN_NOT_REDIRECTABLE) {
         if (currentUrl.startsWith(path)) {

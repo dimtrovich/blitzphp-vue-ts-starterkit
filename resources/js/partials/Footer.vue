@@ -8,10 +8,8 @@
     </footer>
 </template>
 
-<script>
-import { defineComponent } from 'vue'
+<script setup lang="ts">
+import { $dayjs } from '@/plugins/dayjs';
 
-export default defineComponent({
-	name: 'AppFooter',
-})
+defineOptions({ name: 'AppFooter' })
 </script>

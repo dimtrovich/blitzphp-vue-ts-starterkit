@@ -1,10 +1,10 @@
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { App } from 'vue'
+import { createBootstrap } from 'bootstrap-vue-next'
 
 import { createMetaManager, plugin as metaPlugin } from 'vue-meta'
-import { createPersistedState } from 'pinia-plugin-persistedstate'
 import { createPinia, Pinia } from 'pinia'
+import { createPersistedState } from 'pinia-plugin-persistedstate'
 
 import { APP_ID } from '@/utils/constants'
 
@@ -17,7 +17,7 @@ export default function(app: App): App {
 	app.use(metaPlugin)
 		
 	const pinia: Pinia = createPinia()
-	pinia.use(createPersistedState({ key: (id: String) => `${APP_ID}.${id}` }))
+	pinia.use(createPersistedState({ key: (id: string) => `${APP_ID}.${id}` }))
 	app.use(pinia)
 
 	app.use(router)

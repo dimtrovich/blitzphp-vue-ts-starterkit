@@ -43,7 +43,7 @@
     </main>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import axios from 'axios'
 import { useMeta } from 'vue-meta'
@@ -52,7 +52,7 @@ useMeta({
 	title: 'About application',
 })
 
-const fetchedData = ref({})
+const fetchedData = ref<Record<string, any>|string>({})
 const isFetching = ref(true)
 
 async function fetching() {

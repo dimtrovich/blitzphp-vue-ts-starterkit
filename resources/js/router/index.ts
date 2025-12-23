@@ -4,20 +4,6 @@ import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import { ROUTES_EMPTY_LAYOUT } from '@/utils/constants'
 import runMiddlewares from '@/middlewares/handler/runner'
 
-interface RouteMeta {
-  layout?: string;
-  noAuth?: boolean;
-  [key: string]: any;
-}
-
-interface RouteDefinition {
-  path: string;
-  name?: string;
-  meta?: RouteMeta;
-  component?: any;
-  children?: RouteRecordRaw[];
-}
-
 const routes: RouteRecordRaw[] = [
 	{
 		path: '/',
@@ -46,11 +32,11 @@ Object.entries(files).forEach(([, definition]) => {
 });
 
 for (const route of routes) {
-	// eslint-disable-next-line no-unused-vars
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	for (const key in route) {
 		const meta = route.meta || {};
 		if (!meta.layout) {
-			meta.layout = !ROUTES_EMPTY_LAYOUT.includes(route.name || route.path) ? 'main' : 'empty';
+			meta.layout = !ROUTES_EMPTY_LAYOUT.includes((route.name || route.path) as string) ? 'main' : 'empty';
 		}
 		route.meta = meta;
 	}
