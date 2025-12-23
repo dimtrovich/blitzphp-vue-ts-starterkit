@@ -1,6 +1,6 @@
 <div align="center">
-    <h1>BlitzPHP + Vue3 Application Starter</h1>
-    <blockquote>Un kit de démarrage simple pour le développement d'application BlitzPHP et Vue 3.</blockquote>
+    <h1>BlitzPHP + Vue3 + TypeScript Application Starter</h1>
+    <blockquote>Un kit de démarrage simple pour le développement d'application BlitzPHP et Vue 3 + TypeScript.</blockquote>
 </div>
 <br>
 <p align="center">
@@ -15,7 +15,7 @@
 
 ## A propos
 
-Ce depot est un kit de demarrage pour les projets d'applications fait en Vue.Js (pour le frontend) et BlitzPHP (pour le backend).
+Ce depot est un kit de demarrage pour les projets d'applications fait en Vue.Js + TypeScript (pour le frontend) et BlitzPHP (pour le backend).
 En temps, normal, on pour faire de tel applications (api + spa), on doit avoir 2 projets distincts (un pour le frontend et un autre pour le backend). 
 Certes il existe des solutions pour palier à ce problème de double application (notament Inertia) mais elle resout le problème en partie. 
 
@@ -36,7 +36,7 @@ Certes il existe des solutions pour palier à ce problème de double application
 - [Vue Router](https://router.vuejs.org/) est utilisé pour le routage.
 - [Pinia](https://pinia.vuejs.org/) est utilisé pour la gestion des états. De plus, les données d'états peuvent être persistés grâce au plugin [pinia persistedstate](https://prazdevs.github.io/pinia-plugin-persistedstate/).
 - [Vue I18n](https://vue-i18n.intlify.dev/installation.html) est utilisé pour les traductions.
-- [Vue Meta](https://github.com/nuxt/vue-meta) est utilisé pour la gestion des metadonnées HTML.
+- [Unhead](https://unhead.unjs.io/) est utilisé pour la gestion des metadonnées HTML.
 - [Axios](https://github.com/axios/axios) est utilisé pour effectuer des requêtes. Certains intercepteurs sont déjà définis dans src/plugins/axios.js
 - [Dayjs](https://day.js.org) est utilisé pour manipuler aisement les dates
 - [Bootstrap Vue Next](https://bootstrap-vue-next.github.io/bootstrap-vue-next/) est utilisé pour la mise en page avec Bootstrap 5
@@ -48,7 +48,7 @@ Certes il existe des solutions pour palier à ce problème de double application
 
 Exécutez cette commande pour créer un projet :
 ```
-composer create-project dimtrovich/blitzphp-vue-starterkit
+composer create-project dimtrovich/blitzphp-vue-ts-starterkit
 ```
 
 ## Configuration

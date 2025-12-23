@@ -17,9 +17,9 @@ export default defineConfig(() => {
 		],
 		build: {
 			assetsDir: env.VITE_BUILD_DIR,
-			emptyOutDir: false,
-			manifest: false,
-			outDir: './public/',
+			emptyOutDir: true,
+			manifest: true,
+			outDir: './dist/',
 			rollupOptions: {
 				input: `./${env.VITE_RESOURCES_DIR}/${env.VITE_ENTRY_FILE}`,
 			},
