@@ -5,8 +5,8 @@
 	"scripts": {
 		"build": "vue-tsc -b && vite build",
 		"dev": "vite",
-		"format": "prettier --write resources/",
-		"format:check": "prettier --check resources/",
+		"format": "prettier --write src/",
+		"format:check": "prettier --check src/",
 		"lint": "eslint . --fix",
 		"preview": "vite preview"
 	},

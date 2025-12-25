@@ -16,7 +16,7 @@
 		"jsxImportSource": "vue",
     	"baseUrl": ".",
     	"paths": {
-      	"@/*": ["./resources/js/*"]
+      		"@/*": ["./src/*"]
     	},
 		"types": [
 			"vite/client"
@@ -26,9 +26,9 @@
     	"strict": true,
   	},
   	"include": [
-		"resources/js/**/*.ts", 
-		"resources/js/**/*.d.ts", 
-		"resources/js/**/*.tsx", 
-		"resources/js/**/*.vue"
+		"src/**/*.ts", 
+		"src/**/*.d.ts", 
+		"src/**/*.tsx", 
+		"src/**/*.vue"
 	],
 }

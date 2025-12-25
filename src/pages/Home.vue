@@ -39,7 +39,7 @@
                             <strong>View file: </strong> <em>app/Views/app.php</em>
                         </li>
                         <li>
-                            <strong>Vue Page: </strong> <em>resources/js/pages/Home.vue</em>
+                            <strong>Vue Page: </strong> <em>src/pages/Home.vue</em>
                         </li>
                     </ul>
                 </section>
@@ -48,7 +48,7 @@
                     <h3 class="text-lg fw-bold mb-3">Go Further</h3>
                     <p class="my-3">Here are some useful links</p>
                     <ul class="list-unstyled">
-                        <li><a href="https://github.com/dimtrovich/blitzphp-vue-starterkit" target="_blank"><i class="bi bi-link-45deg"></i> BlitzPHP Vue Repository</a></li>
+                        <li><a href="https://github.com/dimtrovich/blitzphp-vue-ts-starterkit" target="_blank"><i class="bi bi-link-45deg"></i> BlitzPHP Vue-TS Repository</a></li>
                         <li><a href="https://blitz-php.byethost14.com/docs" target="_blank"><i class="bi bi-link-45deg"></i> BlitzPHP Official User Guide</a></li>
                         <li><a href="https://vuejs.org/" target="_blank"><i class="bi bi-link-45deg"></i> VueJs Documentation</a></li>
                     </ul>

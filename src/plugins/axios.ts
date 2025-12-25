@@ -19,11 +19,22 @@ interface AxiosErrorWithHandled extends AxiosError {
 	status?: number;
 }
 
-interface ApiResponse {
+export interface PaginatedResult<T = any> {
+	current_page: number;
+	data: T[];
+	from: number;
+	last_page: number;
+	per_page: number;
+	to: number;
+	total: number;
+}
+
+export interface ApiResponse<T = any> {
   	code?: string;
   	message?: string;
   	messages?: string[];
   	errors?: any;
+	result?: T | PaginatedResult<T>;
 }
 
 const config: AxiosRequestConfig = {
@@ -38,17 +49,29 @@ _axios.interceptors.request.use(requestInterceptor)
 
 _axios.interceptors.response.use(successInterceptor, errorInterceptor)
 
+export const $axios = {
+	delete: <T>(url: string, config?: AxiosRequestConfig): Promise<ApiResponse<T>> => 
+	  _axios.delete(url, config).then(response => response as unknown as ApiResponse<T>),
+  	
+	get: <T>(url: string, config?: AxiosRequestConfig): Promise<ApiResponse<T>> => 
+    	_axios.get(url, config).then(response => response as unknown as ApiResponse<T>),
+  
+  	post: <T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<ApiResponse<T>> => 
+    	_axios.post(url, data, config).then(response => response as unknown as ApiResponse<T>),
+  
+  	put: <T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<ApiResponse<T>> => 
+    	_axios.put(url, data, config).then(response => response as unknown as ApiResponse<T>),
+}
+
 export default function(app: App): App {
 	app.use({
 		install(Vue: App) {
-			;(Vue as any).$axios = _axios
+			;(Vue as any).$axios = $axios
 		},
 	})
 
 	return app
 }
-
-export const $axios: AxiosInstance = _axios
 
 /**
  * Intercepteur de requête axios 
@@ -73,7 +96,7 @@ function requestInterceptor(config: InternalAxiosRequestConfig): InternalAxiosRe
  * Intercepteur de réponse ok 
  */
 function successInterceptor(response: AxiosResponse): any {
-	return response.data
+	return response.data as ApiResponse
 }
 
 /**

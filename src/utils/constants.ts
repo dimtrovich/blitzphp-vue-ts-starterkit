@@ -2,8 +2,8 @@
  * URL de base de l'API
  */
 export const API_URL: string = import.meta.env.DEV 
-    ? (import.meta.env.VITE_API_URL || 'http://localhost:3300/api') 
-    : (import.meta.env.VITE_API_PROD_URL || (import.meta.env.VITE_API_URL || 'http://localhost:3300/api'))
+    ? (import.meta.env.VITE_API_URL || window.location.origin + '/api') 
+    : (import.meta.env.VITE_API_PROD_URL || (import.meta.env.VITE_API_URL || window.location.origin + '/api'))
 
 /**
  * Nom de l'application

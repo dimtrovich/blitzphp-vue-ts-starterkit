@@ -10,7 +10,7 @@
             "email": "dimitrisitchet@gmail.com"
         }
     ],
-        "require": {
+	"require": {
         "php": "^8.2",
         "blitz-php/framework": "^0.12",
         "dimtrovich/blitzphp-vite": "^1.1"

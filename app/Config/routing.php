@@ -8,7 +8,8 @@ return [
      * Defaut: CONFIG_PATH . 'routes.php'
      */
 	'route_files' => [
-        CONFIG_PATH . 'routes.php',
+        APP_PATH . 'Routes/api.php',
+        APP_PATH . 'Routes/web.php',
     ],
 
     /**

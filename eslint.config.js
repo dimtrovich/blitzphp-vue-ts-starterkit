@@ -33,7 +33,7 @@ export default defineConfigWithVueTs(
 			],
 			'object-shorthand': ['error', 'always', { avoidExplicitReturnArrows: true, avoidQuotes: true }],
 			'prefer-const': ['error', { destructuring: 'all' }],
-			'prefer-destructuring': ['error', { 'array': false, 'object': true }, { enforceForRenamedProperties: true }],
+			// 'prefer-destructuring': ['error', { 'array': false, 'object': true }, { enforceForRenamedProperties: true }],
 			'prefer-object-spread': 'error',
 			semi: ['error', 'never'],
 			'sort-imports': ['error', { allowSeparatedGroups: true, ignoreCase: true }],
