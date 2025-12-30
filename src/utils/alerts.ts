@@ -3,6 +3,7 @@ import Swal, { SweetAlertOptions, SweetAlertResult } from 'sweetalert2'
 import { $i18n } from '@/plugins/i18n'
 
 type AlertOptions = SweetAlertOptions & {
+	isHtml?: boolean
     text?: string
     title?: string
 }
@@ -12,108 +13,81 @@ type ToastOptions = SweetAlertOptions & {
   	position?: 'top-end' | 'top' | 'bottom' | 'bottom-end';
 }
 
-const swalSuccess = (options: AlertOptions, toast: boolean = false): AlertOptions => ({
-	...options,
-	icon: 'success',
-	toast,
-})
+type SwalOptions = AlertOptions | ToastOptions
 
-const swalError = (options: AlertOptions, toast: boolean = false): AlertOptions => ({
-	...options,
-	icon: 'error',
-	toast,
-})
+const showAlert = (message: string, options: AlertOptions = {}) => {
+	if (options.isHtml) {
+		options.html = message
+		delete options.isHtml
+	} else {
+		options.text = message
+	}
 
-const swalInfo = (options: AlertOptions, toast: boolean = false): AlertOptions => ({
-	...options,
-	icon: 'info',
-	toast,
-})
-
-const alertSuccess = (message: string, options: AlertOptions = {}): Promise<SweetAlertResult> => {
-	return Swal.fire(
-		swalSuccess({
-			...options,
-			text: message,
-			title: $i18n.t('Succès') as string,
-		}),
-	)
+	return Swal.fire({ ...options })
 }
-
-const alertError = (message: string, options: AlertOptions = {}): Promise<SweetAlertResult> => {
-	return Swal.fire(
-		swalError({
-			...options,
-			text: message,
-			title: $i18n.t('Erreur') as string,
-		}),
-	)
-}
-
-const alertInfo = (message: string, options: AlertOptions = {}): Promise<SweetAlertResult> => {
-	return Swal.fire(
-		swalInfo({
-			...options,
-			text: message,
-			title: $i18n.t('Info') as string,
-		}),
-	)
-}
-
-export const confirm = (message: string, callback: () => void): Promise<SweetAlertResult> => {
-	return Swal.fire({
-		buttonsStyling: true,
-		cancelButtonText: $i18n.t('Non') as string,
-		confirmButtonText: $i18n.t('Oui') as string,
-		customClass: {
-			cancelButton: 'btn btn-danger',
-			confirmButton: 'btn btn-primary',
-		},
-		html: message,
-		icon: 'warning',
-		showCancelButton: true,
-	} as SweetAlertOptions).then((result: SweetAlertResult) => {
-		if (result.isConfirmed) {
-			callback()
-		} else if (result.isDenied) {
-			Swal.close()
-		}
-		return result
+const showToast = (message: string, options: ToastOptions = {}) => {
+	return showAlert(message, {
+		position: 'top-end',
+		timer: 4000,
+		...options,
+		showConfirmButton: false,
+		title: undefined,
+		toast: true,
 	})
 }
 
-export const $confirm = confirm
+const successOptions = (options: SwalOptions = {}) : SwalOptions => ({
+	title: $i18n.t('Succès') as string,
+	...options,
+	icon: 'success',
+})
+const errorOptions = (options: SwalOptions = {}) : SwalOptions => ({
+	title: $i18n.t('Erreur') as string,
+	...options,
+	icon: 'error',
+})
+const infoOptions = (options: SwalOptions = {}) : SwalOptions => ({
+	title: $i18n.t('Info') as string,
+	...options,
+	icon: 'info',
+})
 
-const toastSuccess = (message: string, options: ToastOptions = {}): Promise<SweetAlertResult> => {
-	return Swal.fire(
-		swalSuccess(
-			{
-				position: 'top-end',
-				timer: 4000,
-				...options,
-				showConfirmButton: false,
-				text: message,
-				title: $i18n.t('Succès') as string,
+const alertSuccess = (message: string, options: AlertOptions = {}) => showAlert(message, successOptions(options) as AlertOptions)
+const alertError = (message: string, options: AlertOptions = {}) => showAlert(message, errorOptions(options) as AlertOptions)
+const alertInfo = (message: string, options: AlertOptions = {}) => showAlert(message, infoOptions(options) as AlertOptions)
+
+const toastSuccess = (message: string, options: ToastOptions = {}) => showToast(message, successOptions(options) as ToastOptions)
+const toastError = (message: string, options: ToastOptions = {}) => showToast(message, errorOptions(options) as ToastOptions)
+const toastInfo = (message: string, options: ToastOptions = {}) => showToast(message, infoOptions(options) as ToastOptions)
+
+const confirm = async (message: string | null = null, options: AlertOptions = {}) => {
+	return new Promise((resolve) => {
+		showAlert(message || 'Êtes-vous sûr de vouloir continuer ?', {
+			allowOutsideClick: () => !Swal.isLoading(),
+			buttonsStyling: true,
+			cancelButtonText: $i18n.t('Non') as string,
+			confirmButtonText: $i18n.t('Oui') as string,
+			customClass: {
+				cancelButton: 'btn btn-danger',
+				confirmButton: 'btn btn-primary',
 			},
-			true,
-		),
-	)
+			icon: 'warning',
+			reverseButtons: true,
+			showCancelButton: true,
+			showLoaderOnConfirm: true,
+			title: 'Confirmation',
+			...options,
+		}).then((result) => {
+			resolve(result.isConfirmed);
+		})
+	})
 }
 
-const toastError = (message: string, options: ToastOptions = {}): Promise<SweetAlertResult> => {
-	return Swal.fire(
-		swalError(
-			{
-				position: 'top-end',
-				timer: 4000,
-				...options,
-				showConfirmButton: false,
-				text: message,
-				title: $i18n.t('Erreur') as string,
-			},
-			true,
-		),
-	)
+const confirmDeletion = async (mesage: string, preConfirm?: (inputValue: any) => any) => {
+	return confirm(mesage, {
+		confirmButtonText: 'Oui, supprimer',
+		preConfirm,
+	});
 }
 
 interface AlertMethods {
@@ -124,30 +98,28 @@ interface AlertMethods {
 
 interface ToastMethods {
 	error: (message: string, options?: ToastOptions) => Promise<SweetAlertResult>;
+	info: (message: string, options?: ToastOptions) => Promise<SweetAlertResult>;
 	success: (message: string, options?: ToastOptions) => Promise<SweetAlertResult>;
 }
 
-export const alert: AlertMethods = {
+export const $alert: AlertMethods = {
 	error: alertError,
 	info: alertInfo,
 	success: alertSuccess,
 }
-
-export const $alert = alert
-
-export const toast: ToastMethods = {
+export const $toast: ToastMethods = {
 	error: toastError,
+	info: toastInfo,
 	success: toastSuccess,
 }
-
-export const $toast = toast
+export const $confirm = confirm
+export const $confirmDeletion = confirmDeletion
 
 export const useAlert = (): AlertMethods & { confirm: typeof confirm } => ({
-	...alert,
+	...$alert,
 	confirm,
 })
 
 export const useToast = (): ToastMethods => ({
-	error: toastError,
-	success: toastSuccess,
+	...$toast,
 })
