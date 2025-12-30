@@ -34,7 +34,7 @@ export interface ApiResponse<T = any> {
   	message?: string;
   	messages?: string[];
   	errors?: any;
-	result?: T | PaginatedResult<T>;
+	result?: T | T[] | PaginatedResult<T>;
 }
 
 const config: AxiosRequestConfig = {
@@ -150,7 +150,7 @@ async function errorInterceptor(error: AxiosErrorWithHandled): Promise<never> {
 	const enhancedError: AxiosErrorWithHandled = {
 		...error,
 		errors: php.is_string(errors) ? undefined : errors,
-		message: php.is_string(errors) ? errors : error.message,
+		message: php.is_string(errors) ? errors : (response!.data as ApiResponse).message || error.message,
 		status
 	}
 	
