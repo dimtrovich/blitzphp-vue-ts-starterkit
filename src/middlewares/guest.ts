@@ -1,13 +1,7 @@
-import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
-
+import { MiddlewareContext } from '@/types/kernel'
 import { useAuthStore } from '@/stores/auth.store'
 
-interface GuestContext {
-  from: RouteLocationNormalized;
-  next: NavigationGuardNext;
-}
-
-export default function({ from, next }: GuestContext): void {
+export default function({ from, next }: MiddlewareContext): void {
 	if (useAuthStore().isLoggedIn()) {
 		if (from.name) {
 			return next({ name: from.name as string })

@@ -1,14 +1,7 @@
-import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
-
+import { MiddlewareContext } from '@/types/kernel'
 import { useAuthStore } from '@/stores/auth.store'
 
-interface AuthenticateContext {
-  to: RouteLocationNormalized;
-  next: NavigationGuardNext;
-  router: any;
-}
-
-export default async function({ to, next, router }: AuthenticateContext): Promise<void> {
+export default async function({ to, next, router }: MiddlewareContext): Promise<any> {
 	if (!useAuthStore().isLoggedIn()) {
 		return router.push({ name: 'login', query: { redirect: to.path } })
 	}

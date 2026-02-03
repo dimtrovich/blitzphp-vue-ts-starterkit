@@ -4,6 +4,8 @@
 
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
 
+import { MiddlewareFunction } from '@/types/kernel'
+
 import autoLogout from '../auto-logout'
 import checkAuth from '../authenticate'
 import checkGuest from '../guest'
@@ -12,10 +14,6 @@ interface GlobalContext {
   to: RouteLocationNormalized;
   from: RouteLocationNormalized;
   next: NavigationGuardNext;
-}
-
-interface MiddlewareFunction {
-  (context: any): void | Promise<void>;
 }
 
 /**

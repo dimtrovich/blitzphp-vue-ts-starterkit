@@ -1,27 +1,16 @@
 import { NavigationGuardNext, RouteLocationNormalized, Router } from 'vue-router'
 
+import { MiddlewareContext, MiddlewareFunction } from '@/types/kernel'
+
 import pushGlobal from './global'
-
-interface MiddlewareContext {
-  to: RouteLocationNormalized;
-  from: RouteLocationNormalized;
-  next: NavigationGuardNext;
-  router: Router;
-}
-
-interface MiddlewareFunction {
-  (context: MiddlewareContext): void | Promise<void>;
-}
 
 /**
  * Executeur des middlewares
  */
 export default function(router: Router) {
 	return function(to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext): Promise<void> | void {
-		let middlewares: MiddlewareFunction[] = []
-		if (to.meta.middleware) {
-			middlewares = Array.isArray(to.meta.middleware) ? to.meta.middleware as MiddlewareFunction[] : [to.meta.middleware as MiddlewareFunction]
-		}
+		const metaMiddlewares = to.meta.middlewares || to.meta.middleware || []
+		let middlewares = Array.isArray(metaMiddlewares) ? metaMiddlewares as MiddlewareFunction[] : [metaMiddlewares as MiddlewareFunction]
 
 		middlewares = pushGlobal({ from, next, to }, middlewares)
 
