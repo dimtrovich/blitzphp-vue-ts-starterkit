@@ -4,11 +4,12 @@ namespace App\Controllers\Api;
 
 use BlitzPHP\Controllers\ResourceController;
 use BlitzPHP\Exceptions\ValidationException;
+use Psr\Http\Message\ResponseInterface;
 use Throwable;
 
 abstract class BaseController extends ResourceController
 {
-    protected function manageException(Throwable $ex)
+    protected function handleException(Throwable $ex): ResponseInterface
     {
         if ($ex instanceof ValidationException) {
             $message = 'Validation failed';
@@ -20,6 +21,6 @@ abstract class BaseController extends ResourceController
             return $this->respondBadRequest($message, $ex->getCode(), $errors);
         }
 
-        return parent::manageException($ex);
+        return parent::handleException($ex);
     }
 }

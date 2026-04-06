@@ -12,8 +12,8 @@
     ],
 	"require": {
         "php": "^8.2",
-        "blitz-php/framework": "^0.12",
-        "dimtrovich/blitzphp-vite": "^1.1"
+        "blitz-php/framework": "^1.0.4-rc",
+        "dimtrovich/blitzphp-vite": "^2.0"
     },
     "require-dev": {
         "filp/whoops": "^2.15"
@@ -36,7 +36,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php klinge serve\" \"npm run dev\" --names=server,vite --kill-others"
+            "npx concurrently -c \"#93c5fd,#c4b5fd\" \"php klinge serve\" \"npm run dev\" --names=server,vite --kill-others"
         ],
        "post-update-cmd": [
             "BlitzPHP\\Initializer\\ComposerScripts::postUpdate",
@@ -54,7 +54,7 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "minimum-stability": "stable",
+    "minimum-stability": "dev",
     "prefer-stable": true,
     "support": {
         "source": "https://github.com/dimtrovich/blitzphp-vue-ts-starterkit"

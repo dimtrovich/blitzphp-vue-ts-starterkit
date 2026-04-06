@@ -2,8 +2,6 @@
 
 namespace App\Controllers;
 
-use BlitzPHP\Core\Application;
-
 class HomeController
 {
     public function index()
@@ -18,7 +16,7 @@ class HomeController
         return [
             [
                 'name'  => 'BlitzPHP',
-                'version'  => Application::VERSION,
+                'version'  => BLITZ_CORE_VERSION,
             ],
             [
                 'name'  => 'PHP',
