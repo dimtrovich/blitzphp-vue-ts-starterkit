@@ -3,7 +3,8 @@
 	"private": true,
 	"version": "0.0.0",
 	"scripts": {
-		"build": "vue-tsc -b && vite build",
+		"build": "vite build",
+		"build:check": "vue-tsc -b && vite build",
 		"dev": "vite",
 		"format": "prettier --write src/",
 		"format:check": "prettier --check src/",

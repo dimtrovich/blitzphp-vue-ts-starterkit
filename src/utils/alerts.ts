@@ -6,6 +6,7 @@ type AlertOptions = SweetAlertOptions & {
 	isHtml?: boolean
     text?: string
     title?: string
+	unclosable?: boolean
 }
 
 type ToastOptions = SweetAlertOptions & {
@@ -21,6 +22,16 @@ const showAlert = (message: string, options: AlertOptions = {}) => {
 		delete options.isHtml
 	} else {
 		options.text = message
+	}
+
+	if (options.unclosable) {
+		options.allowEscapeKey    = false
+		options.allowOutsideClick = false
+		options.showCancelButton  = false
+		options.showCloseButton   = false
+		options.showConfirmButton = false
+		options.showDenyButton    = false
+		delete options.unclosable
 	}
 
 	return Swal.fire({ ...options })
@@ -51,14 +62,21 @@ const infoOptions = (options: SwalOptions = {}) : SwalOptions => ({
 	...options,
 	icon: 'info',
 })
+const warningOptions = (options: SwalOptions = {}) : SwalOptions => ({
+	title: $i18n.t('Avertissement') as string,
+	...options,
+	icon: 'warning',
+})
 
 const alertSuccess = (message: string, options: AlertOptions = {}) => showAlert(message, successOptions(options) as AlertOptions)
 const alertError = (message: string, options: AlertOptions = {}) => showAlert(message, errorOptions(options) as AlertOptions)
 const alertInfo = (message: string, options: AlertOptions = {}) => showAlert(message, infoOptions(options) as AlertOptions)
+const alertWarning = (message: string, options: AlertOptions = {}) => showAlert(message, warningOptions(options) as AlertOptions)
 
 const toastSuccess = (message: string, options: ToastOptions = {}) => showToast(message, successOptions(options) as ToastOptions)
 const toastError = (message: string, options: ToastOptions = {}) => showToast(message, errorOptions(options) as ToastOptions)
 const toastInfo = (message: string, options: ToastOptions = {}) => showToast(message, infoOptions(options) as ToastOptions)
+const toastWarning = (message: string, options: ToastOptions = {}) => showToast(message, warningOptions(options) as ToastOptions)
 
 const confirm = async (message: string | null = null, options: AlertOptions = {}) => {
 	return new Promise((resolve) => {
@@ -94,23 +112,27 @@ interface AlertMethods {
 	error: (message: string, options?: AlertOptions) => Promise<SweetAlertResult>;
 	info: (message: string, options?: AlertOptions) => Promise<SweetAlertResult>;
 	success: (message: string, options?: AlertOptions) => Promise<SweetAlertResult>;
+	waring: (message: string, options?: AlertOptions) => Promise<SweetAlertResult>;
 }
 
 interface ToastMethods {
 	error: (message: string, options?: ToastOptions) => Promise<SweetAlertResult>;
 	info: (message: string, options?: ToastOptions) => Promise<SweetAlertResult>;
 	success: (message: string, options?: ToastOptions) => Promise<SweetAlertResult>;
+	warning: (message: string, options?: ToastOptions) => Promise<SweetAlertResult>;
 }
 
 export const $alert: AlertMethods = {
 	error: alertError,
 	info: alertInfo,
 	success: alertSuccess,
+	waring: alertWarning,
 }
 export const $toast: ToastMethods = {
 	error: toastError,
 	info: toastInfo,
 	success: toastSuccess,
+	warning: toastWarning,
 }
 export const $confirm = confirm
 export const $confirmDeletion = confirmDeletion

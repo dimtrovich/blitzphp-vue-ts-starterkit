@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosRequestHeaders, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosRequestHeaders, AxiosResponse, AxiosResponseHeaders, InternalAxiosRequestConfig, RawAxiosResponseHeaders } from 'axios'
 import { App } from 'vue'
 import php from 'php-in-js'
 
@@ -37,6 +37,20 @@ export interface ApiResponse<T = any> {
 	result?: T | T[] | PaginatedResult<T>;
 }
 
+export interface AxiosApiResponse<T = any, H = object> {
+  	data: ApiResponse<T>;
+  	status: number;
+  	statusText: string;
+	headers: H & RawAxiosResponseHeaders | AxiosResponseHeaders;
+}
+
+export interface ApiClientRequest {
+	delete: <T>(url: string, config?: AxiosRequestConfig) => Promise<AxiosApiResponse<T>>,
+  	get: <T>(url: string, config?: AxiosRequestConfig) => Promise<AxiosApiResponse<T>>,
+  	post: <T>(url: string, data?: any, config?: AxiosRequestConfig) => Promise<AxiosApiResponse<T>>,
+  	put: <T>(url: string, data?: any, config?: AxiosRequestConfig) => Promise<AxiosApiResponse<T>>,
+}
+
 const config: AxiosRequestConfig = {
 	baseURL: API_URL,
 	// timeout: 60 * 1000, // Timeout
@@ -49,18 +63,18 @@ _axios.interceptors.request.use(requestInterceptor)
 
 _axios.interceptors.response.use(successInterceptor, errorInterceptor)
 
-export const $axios = {
-	delete: <T>(url: string, config?: AxiosRequestConfig): Promise<ApiResponse<T>> => 
-	  _axios.delete(url, config).then(response => response as unknown as ApiResponse<T>),
+export const $axios: ApiClientRequest = {
+	delete: <T>(url: string, config?: AxiosRequestConfig): Promise<AxiosApiResponse<T>> => 
+	  _axios.delete(url, config).then(response => response as unknown as AxiosApiResponse<T>),
   	
-	get: <T>(url: string, config?: AxiosRequestConfig): Promise<ApiResponse<T>> => 
-    	_axios.get(url, config).then(response => response as unknown as ApiResponse<T>),
+	get: <T>(url: string, config?: AxiosRequestConfig): Promise<AxiosApiResponse<T>> => 
+    	_axios.get(url, config).then(response => response as unknown as AxiosApiResponse<T>),
   
-  	post: <T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<ApiResponse<T>> => 
-    	_axios.post(url, data, config).then(response => response as unknown as ApiResponse<T>),
+  	post: <T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<AxiosApiResponse<T>> => 
+    	_axios.post(url, data, config).then(response => response as unknown as AxiosApiResponse<T>),
   
-  	put: <T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<ApiResponse<T>> => 
-    	_axios.put(url, data, config).then(response => response as unknown as ApiResponse<T>),
+  	put: <T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<AxiosApiResponse<T>> => 
+    	_axios.put(url, data, config).then(response => response as unknown as AxiosApiResponse<T>),
 }
 
 export default function(app: App): App {
@@ -96,7 +110,12 @@ function requestInterceptor(config: InternalAxiosRequestConfig): InternalAxiosRe
  * Intercepteur de réponse ok 
  */
 function successInterceptor(response: AxiosResponse): any {
-	return response.data as ApiResponse
+	return {
+		data      : response.data,
+		headers   : response.headers,
+		status    : response.status,
+		statusText: response.statusText
+	} as AxiosApiResponse
 }
 
 /**
@@ -154,7 +173,7 @@ async function errorInterceptor(error: AxiosErrorWithHandled): Promise<never> {
 		status
 	}
 	
-	if (status && [401, 498].includes(status) && isLoginRedirectable()) {
+	if (status && [498].includes(status) && isLoginRedirectable()) {
 		$storage.local.set('session_expire', true)
 
 		useAuthStore().logout()
